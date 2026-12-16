@@ -11,7 +11,7 @@ labels: notes-source
 
 **Where the real release notes live** (URL):
 
-**What brewinator does today**
+**What Upkeepinator does today**
 
 - [ ] Says "No forge repo detected"
 - [ ] Is skipped by the built-in skip list, but notes do exist

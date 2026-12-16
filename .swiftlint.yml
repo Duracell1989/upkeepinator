@@ -14,7 +14,7 @@ included:
 # sorts case-sensitively (`UserNotifications` before `os`); SwiftLint's
 # sorted_imports sorts case-insensitively (`os` before `UserNotifications`).
 # Left out of opt_in_rules below rather than enabled and immediately
-# disabled. First hit: BrewinatorNotify/main.swift (2026-08-24).
+# disabled. First hit: UpkeepinatorNotify/main.swift (2026-08-24).
 disabled_rules:
   - trailing_comma
 

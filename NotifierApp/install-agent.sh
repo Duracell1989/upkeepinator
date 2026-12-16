@@ -1,7 +1,7 @@
 #!/bin/sh
 # Registers the resident notifier agent with launchd at cask install time.
 #
-# This ships inside BrewinatorNotify.zip rather than living in the cask,
+# This ships inside UpkeepinatorNotify.zip rather than living in the cask,
 # because the cask itself cannot do it: `postflight_steps` run inside a sandbox
 # and launchd refuses job submission from any sandboxed process - even
 # `sandbox-exec -p '(version 1)(allow default)'` fails with `Bootstrap failed:
@@ -14,18 +14,29 @@
 # launchd throttle interval later. Verified, not assumed.
 #
 # It never fails the install. A refused bootstrap costs notifications until
-# brewinator's own `NotifierAgentActivation` retries on its next run; an
+# upkeep's own `NotifierAgentActivation` retries on its next run; an
 # aborted cask install would cost the app itself.
 
 set -eu
 
-label="dev.b89.brewinator.notifier"
-program="${1:-/Applications/BrewinatorNotify.app/Contents/MacOS/BrewinatorNotify}"
+label="dev.b89.upkeepinator.notifier"
+program="${1:-/Applications/UpkeepinatorNotify.app/Contents/MacOS/UpkeepinatorNotify}"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 # The domain target has to name a numeric uid - `gui/ben` is rejected, only
 # `gui/501` is accepted - and no cask install-step token expands to one, which
 # is why this is a script and not a declarative step.
 domain="gui/$(/usr/bin/id -u)"
+
+# 0.23.0 renamed the tool from brewinator. A machine that had the old cask
+# still runs the old agent under the old label; unload it and move its plist to
+# the Trash so the two agents never both listen. Best-effort, like the rest.
+old_label="dev.b89.brewinator.notifier"
+old_plist="$HOME/Library/LaunchAgents/$old_label.plist"
+/bin/launchctl bootout "$domain/$old_label" 2>/dev/null || true
+if [ -f "$old_plist" ]; then
+  mkdir -p "$HOME/.Trash"
+  mv -f "$old_plist" "$HOME/.Trash/" || true
+fi
 
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$plist" <<PLIST
@@ -57,5 +68,5 @@ PLIST
 if /bin/launchctl bootstrap "$domain" "$plist" 2>/dev/null; then
   echo "Loaded $label."
 else
-  echo "Could not load $label - brewinator will retry on its next run."
+  echo "Could not load $label - upkeep will retry on its next run."
 fi
