@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>BrewinatorNotify</string>
+	<string>UpkeepinatorNotify</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.b89.brewinator.notifier</string>
+	<string>dev.b89.upkeepinator.notifier</string>
 	<key>CFBundleName</key>
-	<string>BrewinatorNotify</string>
+	<string>UpkeepinatorNotify</string>
 	<key>CFBundleDisplayName</key>
-	<string>Brewinator Notify</string>
+	<string>Upkeepinator Notify</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>

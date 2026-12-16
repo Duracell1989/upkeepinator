@@ -25,10 +25,10 @@ jobs:
       - name: Verify the binary reports the tagged version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          reported="$(.build/release/brewinator --version)"
+          reported="$(.build/release/upkeep --version)"
           if [ "$tag" != "$reported" ]; then
             echo "Tag is $tag but the binary reports $reported."
-            echo "Update version: in Sources/Brewinator/CLI/BrewinatorCommand.swift."
+            echo "Update version: in Sources/Upkeepinator/CLI/UpkeepCommand.swift."
             exit 1
           fi
 
@@ -46,9 +46,9 @@ jobs:
           fi
           cat release-notes.md
 
-      # BrewinatorNotify.app (Phase 8, plan doc: brew-notes-swift-rewrite.md) -
-      # the resident notification agent the brewinator-notifier cask installs.
-      # Unlike `brewinator` itself (build-from-source, never quarantined), a
+      # UpkeepinatorNotify.app (Phase 8, plan doc: brew-notes-swift-rewrite.md) -
+      # the resident notification agent the upkeepinator-notifier cask installs.
+      # Unlike `upkeep` itself (build-from-source, never quarantined), a
       # cask ships a *downloaded* prebuilt binary, which Gatekeeper quarantines
       # on arrival - it must be signed with a real Developer ID and notarized
       # before that download ever happens.
@@ -67,7 +67,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" build.keychain
           rm cert.p12
 
-      - name: Build and sign BrewinatorNotify.app
+      - name: Build and sign UpkeepinatorNotify.app
         run: |
           identity="$(security find-identity -v -p codesigning build.keychain \
             | grep 'Developer ID Application' | head -1 \
@@ -78,21 +78,21 @@ jobs:
           fi
           CODESIGN_IDENTITY="$identity" ./Scripts/build-notifier-app.sh
 
-      - name: Notarize and staple BrewinatorNotify.app
+      - name: Notarize and staple UpkeepinatorNotify.app
         env:
           APPLE_NOTARIZATION_KEY_ID: ${{ secrets.APPLE_NOTARIZATION_KEY_ID }}
           APPLE_NOTARIZATION_ISSUER_ID: ${{ secrets.APPLE_NOTARIZATION_ISSUER_ID }}
           APPLE_NOTARIZATION_KEY_P8: ${{ secrets.APPLE_NOTARIZATION_KEY_P8 }}
         run: |
           echo "$APPLE_NOTARIZATION_KEY_P8" | base64 --decode > AuthKey.p8
-          ditto -c -k --keepParent .build/BrewinatorNotify.app BrewinatorNotify.zip
-          xcrun notarytool submit BrewinatorNotify.zip \
+          ditto -c -k --keepParent .build/UpkeepinatorNotify.app UpkeepinatorNotify.zip
+          xcrun notarytool submit UpkeepinatorNotify.zip \
             --key AuthKey.p8 \
             --key-id "$APPLE_NOTARIZATION_KEY_ID" \
             --issuer "$APPLE_NOTARIZATION_ISSUER_ID" \
             --wait
           rm AuthKey.p8
-          xcrun stapler staple .build/BrewinatorNotify.app
+          xcrun stapler staple .build/UpkeepinatorNotify.app
           # Stapling modifies the app after the zip above was made - repackage.
           # The distribution zip also carries the cask's installer script, which
           # loads the launch agent from outside Homebrew's install-step sandbox
@@ -101,12 +101,12 @@ jobs:
           # `ditto` for the copy, not `cp` - it is the one that preserves the
           # stapled bundle intact. No --keepParent, so the app and the script
           # sit side by side at the root of the zip, where the cask expects them.
-          rm BrewinatorNotify.zip
+          rm UpkeepinatorNotify.zip
           rm -rf .build/payload
           mkdir -p .build/payload
-          ditto .build/BrewinatorNotify.app .build/payload/BrewinatorNotify.app
+          ditto .build/UpkeepinatorNotify.app .build/payload/UpkeepinatorNotify.app
           install -m 755 NotifierApp/install-agent.sh .build/payload/install-agent.sh
-          ditto -c -k .build/payload BrewinatorNotify.zip
+          ditto -c -k .build/payload UpkeepinatorNotify.zip
 
       - name: Remove the CI keychain
         if: always()
@@ -137,10 +137,10 @@ jobs:
               --generate-notes
           fi
 
-      - name: Upload BrewinatorNotify.zip
+      - name: Upload UpkeepinatorNotify.zip
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" BrewinatorNotify.zip --clobber
+        run: gh release upload "$GITHUB_REF_NAME" UpkeepinatorNotify.zip --clobber
 
       # Deliberately not a check on the API's `assets` array: that array read
       # empty for v0.12.0 and v0.12.1 while the files downloaded fine, which is
@@ -154,9 +154,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -rf verify && mkdir verify
-          gh release download "$GITHUB_REF_NAME" --pattern BrewinatorNotify.zip --dir verify
-          built="$(shasum -a 256 BrewinatorNotify.zip | cut -d" " -f1)"
-          fetched="$(shasum -a 256 verify/BrewinatorNotify.zip | cut -d" " -f1)"
+          gh release download "$GITHUB_REF_NAME" --pattern UpkeepinatorNotify.zip --dir verify
+          built="$(shasum -a 256 UpkeepinatorNotify.zip | cut -d" " -f1)"
+          fetched="$(shasum -a 256 verify/UpkeepinatorNotify.zip | cut -d" " -f1)"
           echo "built:   $built"
           echo "fetched: $fetched"
           if [ "$built" != "$fetched" ]; then
@@ -175,7 +175,7 @@ jobs:
       # the one that protects the draft.
       - name: Verify the published download URL serves the zip
         run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/BrewinatorNotify.zip"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/UpkeepinatorNotify.zip"
           status="$(curl -sL -o /dev/null -w "%{http_code}" "$url")"
           echo "$url -> $status"
           [ "$status" = "200" ]

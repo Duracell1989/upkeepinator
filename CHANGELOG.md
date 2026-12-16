@@ -8,6 +8,17 @@ The release workflow reads the section matching the tag it is building, and fail
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-16
+
+### Changed
+
+- Renamed from Brewinator to Upkeepinator. The formula is `upkeepinator` and the command it installs is `upkeep` (was `brewinator`). The repository moved to `Duracell1989/upkeepinator`; GitHub redirects the old URL.
+- The notifier is `UpkeepinatorNotify.app` from the `upkeepinator-notifier` cask, with bundle ID and launchd label `dev.b89.upkeepinator.notifier`. macOS treats it as a new app, so it asks for notification permission once more. Its install script unloads the old `dev.b89.brewinator.notifier` agent and moves that plist to the Trash.
+- The tap renames both packages, so `brew update` moves an existing install to the new names. Nothing else migrates itself; on a machine that ran Brewinator:
+  - Move the config: `mv ~/.config/brewinator ~/.config/upkeepinator`. Without it, `upkeep` writes a fresh default config.
+  - A `launchd` job or script that calls `brewinator --update` must call `upkeep --update` instead; the old command is gone after the upgrade.
+  - Any log folder named after the old tool can be renamed to match.
+
 ## [0.22.0] - 2026-12-07
 
 ### Added

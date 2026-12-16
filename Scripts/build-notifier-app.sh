@@ -1,5 +1,5 @@
 #!/bin/sh
-# Assembles BrewinatorNotify.app from the SwiftPM-built BrewinatorNotify
+# Assembles UpkeepinatorNotify.app from the SwiftPM-built UpkeepinatorNotify
 # executable. SwiftPM has no native macOS app-bundle product type, so this is
 # the manual Contents/MacOS + Info.plist + icon layout, same as the Phase 8
 # spike (Codex/Claude/Plans/Projects/brew-notes-swift-rewrite.md).
@@ -8,7 +8,7 @@
 # run on this machine. CI's release build instead sets CODESIGN_IDENTITY to
 # the imported Developer ID Application identity and notarizes + staples
 # afterwards (see .github/workflows/release.yml) before the
-# brewinator-notifier cask ever downloads it - an ad-hoc signature is not
+# upkeepinator-notifier cask ever downloads it - an ad-hoc signature is not
 # sufficient for a cask-distributed binary, only for a build-from-source one
 # (see the plan doc's Phase 8 section for why).
 #
@@ -20,16 +20,16 @@ set -eu
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 build_dir="$repo_root/.build/release"
-out_app="$repo_root/.build/BrewinatorNotify.app"
+out_app="$repo_root/.build/UpkeepinatorNotify.app"
 identity="${CODESIGN_IDENTITY:--}"
 
-echo "Building BrewinatorNotify (release)..."
-(cd "$repo_root" && swift build -c release --product BrewinatorNotify)
+echo "Building UpkeepinatorNotify (release)..."
+(cd "$repo_root" && swift build -c release --product UpkeepinatorNotify)
 
 echo "Assembling $out_app ..."
 rm -rf "$out_app"
 mkdir -p "$out_app/Contents/MacOS" "$out_app/Contents/Resources"
-cp "$build_dir/BrewinatorNotify" "$out_app/Contents/MacOS/BrewinatorNotify"
+cp "$build_dir/UpkeepinatorNotify" "$out_app/Contents/MacOS/UpkeepinatorNotify"
 cp "$repo_root/NotifierApp/Info.plist" "$out_app/Contents/Info.plist"
 cp "$repo_root/NotifierApp/Resources/AppIcon.icns" "$out_app/Contents/Resources/AppIcon.icns"
 
